@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dice API Test Page</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    code { background: #f3f3f3; padding: 2px 4px; }
+    .log { white-space: pre; background: #111; color: #0f0; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Dice API Test Page</h1>
+  <p>This page just tests the RESTful APIs. It is <strong>not</strong> the real Dice Roller UI.</p>
+  <button id="btnWake">Test /api/wakeup</button>
+  <button id="btnRoll">Test /api/roll?sides=6&count=3</button>
+  <button id="btnNoCors">Test /api/roll-nocors (will work here, but not from static site)</button>
+  <h2>Result</h2>
+  <div class="log" id="log">Click a button.</div>
+  <script>
+    function log(msg) {
+      document.getElementById("log").textContent = typeof msg === "string" ? msg : JSON.stringify(msg, null, 2);
+    }
+    document.getElementById("btnWake").onclick = async () => {
+      const res = await fetch("/api/wakeup");
+      const data = await res.json();
+      log(data);
+    };
+    document.getElementById("btnRoll").onclick = async () => {
+      const res = await fetch("/api/roll?sides=6&count=3");
+      const data = await res.json();
+      log(data);
+    };
+    document.getElementById("btnNoCors").onclick = async () => {
+      const res = await fetch("/api/roll-nocors");
+      const data = await res.json();
+      log(data);
+    };
+  </script>
+</body>
+</html>

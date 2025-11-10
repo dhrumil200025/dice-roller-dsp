@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dice Roller (Static + Server Dice)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 600px; }
+    label { display: block; margin-top: 1rem; }
+    input { padding: .25rem .5rem; }
+    button { margin-top: 1rem; padding: .5rem 1rem; cursor: pointer; }
+    #result, #corsResult { white-space: pre-wrap; background: #f5f5f5; padding: 1rem; margin-top: 1rem; }
+    .small { font-size: .8rem; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Dice Roller</h1>
+  <p>This page is static, but all dice rolls come from the remote Node.js API.</p>
+  <p class="small" id="wakeStatus">Waking up server…</p>
+  <label>Number of sides: <input id="sides" type="number" value="6" min="2" /></label>
+  <label>Number of dice: <input id="count" type="number" value="2" min="1" /></label>
+  <button id="rollBtn">Roll Dice (server)</button>
+  <h2>Roll Result</h2>
+  <div id="result">No roll yet.</div>
+  <h2>CORS Failure Demo</h2>
+  <p>This tries to call a route on the server that does <strong>not</strong> have CORS enabled. From this static site it should fail.</p>
+  <button id="corsBtn">Call /api/roll-nocors</button>
+  <div id="corsResult"></div>
+  <script>
+    const API_BASE = "https://your-dice-api.azurewebsites.net";
+    (async function wakeup() {
+      try {
+        const res = await fetch(`${API_BASE}/api/wakeup`);
+        const data = await res.json();
+        document.getElementById("wakeStatus").textContent = "Server awake: " + JSON.stringify(data);
+      } catch (err) {
+        document.getElementById("wakeStatus").textContent = "Could not wake server: " + err;
+      }
+    })();
+    document.getElementById("rollBtn").onclick = async () => {
+      const sides = document.getElementById("sides").value || 6;
+      const count = document.getElementById("count").value || 1;
+      try {
+        const res = await fetch(`${API_BASE}/api/roll?sides=${sides}&count=${count}`);
+        if (!res.ok) throw new Error("Bad response " + res.status);
+        const data = await res.json();
+        document.getElementById("result").textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById("result").textContent = "Error: " + err.message;
+      }
+    };
+    document.getElementById("corsBtn").onclick = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/roll-nocors`);
+        const text = await res.text();
+        document.getElementById("corsResult").textContent = "Unexpected success:\n" + text;
+      } catch (err) {
+        document.getElementById("corsResult").textContent = "CORS failed (as expected): " + err;
+      }
+    };
+  </script>
+</body>
+</html>
